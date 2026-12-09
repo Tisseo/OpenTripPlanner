@@ -4445,7 +4445,7 @@ Supported Resolvers:
     - Station attributes: id, name, code, ... (any other field available in the Station model).
     - Routes attached to the station through child stops: route.id, route.shortName, route.gtfsType, ... (any other field available in the Route model).
 
-  4- Routes: support filtering by any property in the Route model: id, shortName, longName, gtfsType, mode, agency.id.
+  4- Routes: support filtering by any property in the Route model: id, shortName, longName, gtfsType, mode, agency.id and by properties of stops served by a route using the stop. prefix (e.g. stop.id, stop.parentStation.id).
 
     Example:
       {
@@ -4461,6 +4461,19 @@ Supported Resolvers:
         }
       }
     Returns only suspended cable routes (GTFS type == "6").
+
+      {
+        routes(filters: [
+          { key: "stop.parentStation.id", value: "TIS:stop_area:SA_999" },
+          { key: "stop.parentStation.id", value: "TIS:stop_area:SA_998" }
+        ]) {
+          id
+          shortName
+          longName
+        }
+      }
+
+    Returns only routes serving both stop areas SA_999 and SA_998.
   5- Stoptimes Without Patterns: filters can be applied on the Trip and Route objects attached to a stop time. 
 
       Example: trip.route.id, trip.route.shortName, trip.route.agency.id

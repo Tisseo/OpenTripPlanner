@@ -645,10 +645,20 @@ public class QueryTypeImpl implements GraphQLDataFetchers.GraphQLQueryType {
       }
 
       if (args.getGraphQLFilters() != null) {
+        Map<String, Function<Route, Set<Object>>> routeFieldExtractors = Map.ofEntries(
+          Map.entry("stop.", route ->
+            transitService
+              .findPatterns(route)
+              .stream()
+              .flatMap(pattern -> pattern.getStops().stream())
+              .map(stop -> (Object) stop)
+              .collect(Collectors.toSet())
+          )
+        );
         routeStream = GraphQLGenericRequestFilterUtils.applyFilters(
           routeStream,
           args.getGraphQLFilters(),
-          Collections.emptyMap()
+          routeFieldExtractors
         );
       }
 
